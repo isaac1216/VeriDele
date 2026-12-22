@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/docknetwork/crypto",
+  "crate": "delegatable_credentials",
+  "version": "0.8.0",
+  "sha256": "ced688bc742a3a85f2ca6b8a16d8d81d0eea4a932690dc928399b2bfbd1f2bb6",
+  "git": {
+    "sha1": "f69877e2815be1d79629feffa33462dbb7b001ab"
+  },
+  "path_in_vcs": "delegatable_credentials"
+}

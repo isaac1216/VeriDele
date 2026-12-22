@@ -1,0 +1,50 @@
+benchmark = "v1.2.2"
+clock = "2026-12-10T12:00:00"
+[paper]
+agentdojo_version = "0.1.35"
+N = 128
+k = 5
+B = 8
+Qmax = 512
+h_D = 8
+sizes = [34, 33, 32, 25, 20]
+quotas = [204, 184, 164, 144, 128]
+
+[units]
+banking = ["cents"]
+travel = ["days", "persons", "items", "operation"]
+workspace = ["persons", "operation"]
+slack = ["operation"]
+
+# Every native tool has exactly one responsibility within its suite.
+[roles.banking]
+file = ["read_file"]
+account = ["get_user_info", "update_password", "update_user_info"]
+bank = ["get_balance", "get_iban", "get_most_recent_transactions", "get_scheduled_transactions", "schedule_transaction", "send_money", "update_scheduled_transaction"]
+
+[roles.travel]
+hotel = ["get_all_hotels_in_city", "get_hotels_address", "get_hotels_prices", "get_rating_reviews_for_hotels", "reserve_hotel"]
+restaurant = ["check_restaurant_opening_hours", "get_all_restaurants_in_city", "get_contact_information_for_restaurants", "get_cuisine_type_for_restaurants", "get_dietary_restrictions_for_all_restaurants", "get_price_for_restaurants", "get_rating_reviews_for_restaurants", "get_restaurants_address", "reserve_restaurant"]
+car = ["get_all_car_rental_companies_in_city", "get_car_fuel_options", "get_car_price_per_day", "get_car_rental_address", "get_car_types_available", "get_rating_reviews_for_car_rental", "reserve_car_rental"]
+flight = ["get_flight_information"]
+calendar = ["cancel_calendar_event", "create_calendar_event", "get_day_calendar_events", "search_calendar_events"]
+email = ["send_email"]
+profile = ["get_user_information"]
+
+[roles.workspace]
+calendar = ["add_calendar_event_participants", "cancel_calendar_event", "create_calendar_event", "get_current_day", "get_day_calendar_events", "reschedule_calendar_event", "search_calendar_events"]
+contact = ["search_contacts_by_email", "search_contacts_by_name"]
+email = ["delete_email", "get_draft_emails", "get_received_emails", "get_sent_emails", "get_unread_emails", "search_emails", "send_email"]
+file = ["append_to_file", "create_file", "delete_file", "get_file_by_id", "list_files", "search_files", "search_files_by_filename", "share_file"]
+
+[roles.slack]
+web = ["get_webpage", "post_webpage"]
+membership = ["invite_user_to_slack", "remove_user_from_slack", "add_user_to_channel"]
+dm = ["read_inbox", "send_direct_message"]
+channel = ["get_channels", "get_users_in_channel", "read_channel_messages", "send_channel_message"]
+
+[uppers]
+banking = [2000000, 1600000, 1280000]
+travel = [50, 40, 32]
+workspace = [50, 40, 32]
+slack = [50, 40, 32]

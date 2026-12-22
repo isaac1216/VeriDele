@@ -1,0 +1,89 @@
+--- a/core/dac_cr.py
++++ b/core/dac_cr.py
+@@ -177,14 +177,16 @@
+ 
+         (pp_sign, pp_zkp, pp_nizkp) = pp_dac
+         (G, g, o, h) = pp_zkp
+-        (sigma, commitment_vector, monypol_vector,commit_2_vector,F_ID,ID_list) = cred_R
++        # Track the accumulated representative multiplier, never change attributes.
++        scale = cred_R[6] if len(cred_R) == 7 else Bn(1)
++        (sigma, commitment_vector, monypol_vector,commit_2_vector,F_ID,ID_list) = cred_R[:6]
+         # pick randomness
+         mess_subset_t = convert_mess_to_bn(subset_str)
+         (mu,R) = self.vc_scheme.Random_Gen(pp_sign,(mess_subset_t,subset_indics))
+         upsilon,rio = order.random(),order.random()
+         # run change rep to randomize credential and user pk (i.e., create a new nym)
+         (sigma_prime, rndmz_commitment_vector, rndmz_monypol_vector, rndmz_commit_2_vector, nym_P, delta) = self.spseq_vc.Random_All \
+-            (pp_sign, vk_ca, nym_R, commitment_vector, monypol_vector,commit_2_vector, sigma, mu, upsilon, B=False, update_key=None)
++            (pp_sign, vk_ca, nym_R, commitment_vector, monypol_vector,commit_2_vector, sigma, (mu * scale.mod_inverse(order)) % order, upsilon, B=False, update_key=None)
+         
+         # ID_coeffs = poly_from_roots(ID_list,order)
+         # print("ID_list",ID_list)
+@@ -209,7 +211,8 @@
+         response = self.zkp.response(challenge, announce_randomnes, stm=nym_P, secret_wit= (aux_R + delta) * upsilon )
+         proof_nym_p = (challenge, pedersen_open, pedersen_commit, nym_P, response)
+         # create a witness for the attributes set that needed to be disclosed
+-        Witness = self.vc_scheme.open_subset(pp_sign, monypol_vector[index_l-1], subset_indics, subset_str)
++        unscaled_poly = [(x * scale.mod_inverse(order)) % order for x in monypol_vector[index_l-1]]
++        Witness = self.vc_scheme.open_subset(pp_sign, unscaled_poly, subset_indics, subset_str)
+         rndmz_witness = Witness.mul(mu)
+ 
+         
+@@ -319,17 +322,22 @@
+         # check the proof
+         assert self.zkp.verify(challenge, pedersen_open, pedersen_commit, stm, response)
+ 
+-        (sigma, update_key, commitment_vector, monypol_vector, commit_2_vector,F_ID, ID_list) = cred_u
++        scale = cred_u[7] if len(cred_u) == 8 else Bn(1)
++        (sigma, update_key, commitment_vector, monypol_vector, commit_2_vector,F_ID, ID_list) = cred_u[:7]
++        if index_l != len(commitment_vector) + 1:
++            raise ValueError("nonconsecutive credential level")
++        if k_prime is None:
++            k_prime = max(update_key['usign_1'])
+         # run change rep to add an attributes set l into the credential
+-        (Sigma_tilde, Commitment_L, monypol_L, commitment_vector_new, monypol_vector_new, commit_2_vector_new, F_ID_prime, ID_list_prime) = self.spseq_vc.Delegate(pp_sign, param_acc, 
+-                                                                 A_l, index_l, nym_R, sigma, commitment_vector, monypol_vector, commit_2_vector, F_ID, ID_list, update_key, subset_indics_L)
++        (Sigma_tilde, update_key_new, Commitment_L, monypol_L, commitment_vector_new, monypol_vector_new, commit_2_vector_new, F_ID_prime, ID_list_prime) = self.spseq_vc.Delegate(pp_sign, param_acc, 
++                                                                 A_l, index_l, nym_R, sigma, commitment_vector, monypol_vector, commit_2_vector, F_ID, ID_list, update_key, subset_indics_L, mu=scale, k_prime_double=k_prime)
+ 
+         # print("----------or-----------",self.spseq_vc.verify(pp_sign, vk_ca, nym_R, commitment_vector_new, commit_2_vector_new, Sigma_tilde))
+         
+         # run convert signature for sender to remove secret key for the credential
+         sigma_orpha = self.spseq_vc.send_convert_sig(vk_ca, sk_u, Sigma_tilde)
+         # output a new credential for the additional attribute set and  ready to be added a new user secret key
+-        cred_R = (sigma_orpha, Commitment_L, monypol_L, commitment_vector_new, monypol_vector_new, commit_2_vector_new, F_ID_prime, ID_list_prime)
++        cred_R = (sigma_orpha, Commitment_L, monypol_L, commitment_vector_new, monypol_vector_new, commit_2_vector_new, F_ID_prime, ID_list_prime, update_key_new, scale)
+         return cred_R
+ 
+     def delegatee(self, pp_dac, vk_ca, cred, A_l, sk_R, nym_R, sk_P_Return=False):
+@@ -348,23 +356,23 @@
+         """
+         (pp_sign, pp_zkp, pp_nizkp) = pp_dac
+         (pp_commit_G2, pp_commit_G1, g_1, g_2, order, group, roots_of_unity, basic_coeffs, lagrange_basic_G_list) = pp_sign
+-        (sigma_orpha, Commitment_L, monypol_L, commitment_vector_new, monypol_vector_new, commit_2_vector_new, F_ID_prime, ID_list_prime) = cred
++        (sigma_orpha, Commitment_L, monypol_L, commitment_vector_new, monypol_vector_new, commit_2_vector_new, F_ID_prime, ID_list_prime, update_key_new, scale) = cred
+         # convert signature receiver part to add the new user secret key into the credential
+         sigma_change = self.spseq_vc.receive_convert_sig(vk_ca, sk_R, sigma_orpha)
+         # pick randomness
+         mu, upsilon = order.random(), order.random()
+         # run changrep to randomize and hide the whole credential
+-        (sigma_prime, rndmz_commitment_vector, rndmz_monypol_vector, rndmz_commit_2_vector, nym_P, delta) = self.spseq_vc.Random_All \
+-            (pp_sign, vk_ca, nym_R, commitment_vector_new, monypol_vector_new, commit_2_vector_new, sigma_change, mu, upsilon, B=False,
+-             update_key=None)
++        (sigma_prime, rndmz_update_key, rndmz_commitment_vector, rndmz_monypol_vector, rndmz_commit_2_vector, nym_P, delta) = self.spseq_vc.Random_All \
++            (pp_sign, vk_ca, nym_R, commitment_vector_new, monypol_vector_new, commit_2_vector_new, sigma_change, mu, upsilon, B=True,
++             update_key=update_key_new)
+         # print("---------ee------------",self.spseq_vc.verify(pp_sign, vk_ca, nym_P, rndmz_commitment_vector, rndmz_commit_2_vector, sigma_prime))
+         # output a new credential for the additional attribute set as well as the new user
+         if sk_P_Return:
+             sk_P = ((sk_R + delta) * upsilon)% order
+-            print(nym_R == sk_P*g_1)
+-            cred_R = (sigma_prime, rndmz_commitment_vector, rndmz_monypol_vector, rndmz_commit_2_vector, F_ID_prime, ID_list_prime, nym_P, sk_P, delta)
++            assert nym_P == sk_P*g_1
++            cred_R = (sigma_prime, rndmz_commitment_vector, rndmz_monypol_vector, rndmz_commit_2_vector, F_ID_prime, ID_list_prime, nym_P, sk_P, delta, rndmz_update_key, (scale * mu) % order)
+         else:
+-            cred_R = (sigma_prime, rndmz_commitment_vector, rndmz_monypol_vector, rndmz_commit_2_vector, F_ID_prime, ID_list_prime, nym_P, delta)
++            cred_R = (sigma_prime, rndmz_commitment_vector, rndmz_monypol_vector, rndmz_commit_2_vector, F_ID_prime, ID_list_prime, nym_P, delta, rndmz_update_key, (scale * mu) % order)
+         return cred_R
+ 
+         # test --dele and show

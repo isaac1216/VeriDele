@@ -1,0 +1,21 @@
+[package]
+name = "veridele_crypto"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+subtle = "=2.6.1"
+curve25519-dalek = { version = "=4.1.3", features = ["rand_core", "digest"] }
+bulletproofs = "=5.0.0"
+merlin = "=3.0.0"
+sha2 = "=0.10.9"
+sha3 = "=0.10.9"
+rand_chacha = "=0.3.1"
+rand_core = { version = "=0.6.4", features = ["getrandom"] }
+
+[features]
+measure = []
+e3 = ["measure"]

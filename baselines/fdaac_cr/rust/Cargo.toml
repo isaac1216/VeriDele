@@ -1,0 +1,15 @@
+[package]
+name = "fdaac"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+state_backend.workspace = true
+ark-bls12-381.workspace = true
+ark-ec.workspace = true
+ark-ff.workspace = true
+ark-serialize.workspace = true
+sha2.workspace = true
+num-bigint.workspace = true
+num-integer.workspace = true
+rand.workspace = true

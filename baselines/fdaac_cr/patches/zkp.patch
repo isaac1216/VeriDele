@@ -1,0 +1,56 @@
+--- a/core/zkp.py
++++ b/core/zkp.py
+@@ -5,6 +5,7 @@
+ 
+ from petlib.bn import Bn
+ from hashlib import sha256
++from petlib.pack import encode
+ from core.util import pedersen_setup, pedersen_committ, pedersen_dec, ec_sum
+ 
+ 
+@@ -23,13 +24,15 @@
+ 
+     def challenge(self, elements):
+         """Packages a challenge in a bijective way"""
+-        elem = [len(elements)] + elements
+-        elem_str = map(str, elem)
+-        elem_len = map(lambda x: "%s||%s" % (len(x), x), elem_str)
+-        state = "|".join(elem_len)
+-        H = sha256()
+-        H.update(state.encode("utf8"))
+-        return Bn.from_binary(H.digest())
++        # Canonical mathematical-object encoding; str(G1/G2) contains an address.
++        # MessagePack encodes tuples/lists identically; dictionaries are ordered.
++        def canonical(x):
++            if isinstance(x, dict):
++                return {k: canonical(x[k]) for k in sorted(x)}
++            if isinstance(x, (list, tuple)):
++                return [canonical(v) for v in x]
++            return x
++        return Bn.from_binary(sha256(encode(canonical(elements))).digest())
+ 
+ 
+     def non_interact_prove(self, params, stm, secret_wit):
+@@ -90,13 +93,15 @@
+     def challenge(self, elements):
+         """Packages a challenge in a bijective way"""
+ 
+-        elem = [len(elements)] + elements
+-        elem_str = map(str, elem)
+-        elem_len = map(lambda x: "%s||%s" % (len(x), x), elem_str)
+-        state = "|".join(elem_len)
+-        H = sha256()
+-        H.update(state.encode("utf8"))
+-        return Bn.from_binary(H.digest())
++        # Canonical mathematical-object encoding; str(G1/G2) contains an address.
++        # MessagePack encodes tuples/lists identically; dictionaries are ordered.
++        def canonical(x):
++            if isinstance(x, dict):
++                return {k: canonical(x[k]) for k in sorted(x)}
++            if isinstance(x, (list, tuple)):
++                return [canonical(v) for v in x]
++            return x
++        return Bn.from_binary(sha256(encode(canonical(elements))).digest())
+ 
+     def announce(self):
+         (G, g, o) = self.params

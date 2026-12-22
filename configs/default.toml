@@ -1,0 +1,10 @@
+blocks = 5
+warmups = [-1, 0]
+measured = 2
+state_backend = "memory"
+tool_cycle = 5
+[center]
+N = 128
+k = 5
+Q = 128
+U = 50000

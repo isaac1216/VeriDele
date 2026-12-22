@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = ["veridele", "common/state_backend", "baselines/dac/adapter", "baselines/fdaac_cr/rust", "common/ffi"]
+
+[workspace.dependencies]
+delegatable_credentials = { version = "=0.8.0", default-features = false, features = ["std"] }
+ark-bls12-381 = "=0.4.0"
+ark-ec = "=0.4.2"
+ark-ff = { version = "=0.4.2", features = ["asm"] }
+ark-serialize = { version = "=0.4.2", features = ["derive"] }
+blake2 = "0.10"
+schnorr_pok = { version = "=0.17.0", default-features = false, features = ["std"] }
+rand = "0.8"
+sha2 = "0.10"
+num-bigint = "0.4"
+num-integer = "0.1"
+state_backend = { path = "common/state_backend" }
+dac = { path = "baselines/dac/adapter" }
+fdaac = { path = "baselines/fdaac_cr/rust" }

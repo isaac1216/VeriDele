@@ -1,0 +1,45 @@
+--- a/core/spseq_vc.py
++++ b/core/spseq_vc.py
+@@ -305,7 +305,7 @@
+         ID_pk_l = Bn.from_decimal(str(random.randint(0, int(order) - 1)))
+         com_L_2 = ID_pk_l * g_1 + pp_acc_G1[1]
+         rndmz_com_L_2 = mu * com_L_2
+-        ID_list.append(ID_pk_l)
++        ID_list = ID_list + [ID_pk_l]
+         F_ID_prime = multiply_polynomial_by_binomial(F_ID,ID_pk_l,order)
+ 
+ 
+@@ -322,22 +322,22 @@
+             V = points_uk + usign_L_2[0] + ID_pk_l * usign_L_2[1]
+             Z_tilde = Z + V
+             sigma_tilde = (Z_tilde, Y, Y_hat, T)
+-            commitment_vector.append(rndmz_commitment_L)
+-            monypol_vector.append(rndmz_monypol_L)
+-            commit_2_vector.append(rndmz_com_L_2)
++            commitment_vector = commitment_vector + [rndmz_commitment_L]
++            monypol_vector = monypol_vector + [rndmz_monypol_L]
++            commit_2_vector = commit_2_vector + [rndmz_com_L_2]
+             if k_prime_double is None:
+                 return (sigma_tilde, commitment_L, monypol_L, commitment_vector, monypol_vector, commit_2_vector, F_ID_prime,ID_list)
+             else:
+-                usign_prime = {
+-                    'usign_1':[],
+-                    'usign_2':[]
+-                }
++                if k_prime_double < index_l or k_prime_double > max(usign['usign_1']):
++                    raise ValueError("delegation depth exceeds update key")
++                usign_prime = {'usign_1': {}, 'usign_2': [{}, {}]}
+                 for i in range(index_l+1,k_prime_double+1):
+-                    usign_prime["usign_1"].append(usign['usign_1'].get(i))
+-                    usign_prime["usign_2"].append([usign['usign_2'][0].get(i),usign['usign_2'][1].get(i)])
+-                    return (sigma_tilde, usign_prime, commitment_L, monypol_L, commitment_vector, monypol_vector, commit_2_vector, F_ID_prime,ID_list)
++                    usign_prime['usign_1'][i] = {v: usign['usign_1'][i][v] for v in subset_indics_L.values()}
++                    usign_prime['usign_2'][0][i] = usign['usign_2'][0][i]
++                    usign_prime['usign_2'][1][i] = usign['usign_2'][1][i]
++                return (sigma_tilde, usign_prime, commitment_L, monypol_L, commitment_vector, monypol_vector, commit_2_vector, F_ID_prime,ID_list)
+         else:
+-            raise("index_l is the out of scope")
++            raise ValueError("index_l is out of scope")
+ 
+ 
+     def send_convert_sig(self , vk, sk_u, sigma):

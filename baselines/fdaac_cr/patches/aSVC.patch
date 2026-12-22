@@ -1,0 +1,12 @@
+--- a/core/aSVC.py
++++ b/core/aSVC.py
+@@ -91,7 +91,8 @@
+         # coef_points = [(pp_commit_G1.__getitem__(i)).mul(monypol_coeff[i])for i in range(len(monypol_coeff))]
+ 
+         # create a vector commitment
+-        commitment = ec_sum_with_coeffs(lagrange_basic_G_list[:len(mess_set)],mess_set)
++        basis = [lagrange_basic_G_list[indics[i]] for i in range(len(mess_set))] if indics else lagrange_basic_G_list[:len(mess_set)]
++        commitment = ec_sum_with_coeffs(basis,mess_set)
+         return (commitment,monypol_coeff)
+ 
+ 

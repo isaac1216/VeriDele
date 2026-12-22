@@ -1,0 +1,12 @@
+version = "paper-e5"
+depths = [3, 5, 8]
+dimensions = [1, 2, 3, 4, 5, 8]
+branches = [2, 3, 4, 8]
+n = 128
+block = 8
+max_quota = 512
+freshness = 60
+upper = 10
+tools = 4
+clock = 1800000000
+expiry_offset = 120

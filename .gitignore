@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+/target/
+/results/
+/offline/
+.venv/
+.local/
+*.so
+*.log
+.DS_Store

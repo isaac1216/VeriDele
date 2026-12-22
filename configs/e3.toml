@@ -1,0 +1,8 @@
+# Order is the stable vd_e3_open mode ID.
+modes = ["w/o Both", "w/o Mech. I", "w/o Mech. II", "w/o SV-Agg", "VeriDele"]
+calls = 50
+dimensions = 4
+history = "mixed"
+block = 8
+max_quota = 512
+map_height = 8

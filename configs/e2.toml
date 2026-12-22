@@ -1,0 +1,6 @@
+lengths = [1, 2, 4, 6, 8, 10, 16, 20, 30, 40, 50]
+orders = ["mixed", "decreasing", "increasing"]
+block = 8
+max_quota = 512
+map_height = 8
+history_length = 50
